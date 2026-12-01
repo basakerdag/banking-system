@@ -26,7 +26,8 @@ public class MonthlyLimitWithdrawalRule implements WithdrawalRule {
         }
         YearMonth month = YearMonth.from(date);
         long count = account.getTransactions().stream()
-                .filter(t -> t.getType() == TransactionType.WITHDRAWAL)
+                .filter(t -> t.getType() == TransactionType.WITHDRAWAL
+                        || t.getType() == TransactionType.TRANSFER_OUT)
                 .filter(t -> YearMonth.from(t.getDate()).equals(month))
                 .count();
         if (count >= maxWithdrawalsPerMonth) {

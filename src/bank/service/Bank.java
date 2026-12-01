@@ -1,17 +1,22 @@
 package bank.service;
 
 import bank.account.Account;
+import bank.exception.AccountFrozenException;
 import bank.exception.AccountNotFoundException;
 import bank.exception.BankException;
 import bank.exception.CustomerNotFoundException;
 import bank.factory.AccountFactory;
+import bank.model.AccountStatus;
 import bank.model.AccountType;
 import bank.model.Customer;
+import bank.model.Transaction;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+
 
 public class Bank {
 
@@ -63,5 +68,39 @@ public class Bank {
 
     public void withdraw(String accountNumber, BigDecimal amount, LocalDate date) {
         findAccount(accountNumber).withdraw(amount, date);
+    }
+
+        public void transfer(String fromNumber, String toNumber, BigDecimal amount, LocalDate date) {
+        if (fromNumber.equals(toNumber)) {
+            throw new BankException("Cannot transfer money to the same account.");
+        }
+        Account from = findAccount(fromNumber);
+        Account to = findAccount(toNumber);
+        if (to.getStatus() == AccountStatus.FROZEN) {
+            throw new AccountFrozenException(
+                    "Account " + toNumber + " is frozen and cannot receive transfers.");
+        }
+        from.transferOut(amount, date, toNumber);
+        to.transferIn(amount, date, fromNumber);
+    }
+
+    public List<Transaction> getTransactionHistory(String accountNumber) {
+        return findAccount(accountNumber).getTransactions();
+    }
+
+    public void freezeAccount(String accountNumber) {
+        findAccount(accountNumber).freeze();
+    }
+
+    public void unfreezeAccount(String accountNumber) {
+        findAccount(accountNumber).unfreeze();
+    }
+
+    public void applyMonthlyInterest(LocalDate date) {
+        for (Account account : accounts.values()) {
+            if (account.getStatus() == AccountStatus.ACTIVE) {
+                account.applyMonthlyInterest(date);
+            }
+        }
     }
 }

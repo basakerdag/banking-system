@@ -41,11 +41,18 @@ public abstract class Account {
     }
 
     public void withdraw(BigDecimal amount, LocalDate date) {
+        debit(TransactionType.WITHDRAWAL, amount, date, "Withdrawal");
+    }
+
+    public void transferOut(BigDecimal amount, LocalDate date, String toAccountNumber) {
+        debit(TransactionType.TRANSFER_OUT, amount, date, "Transfer to " + toAccountNumber);
+    }
+
+    public void transferIn(BigDecimal amount, LocalDate date, String fromAccountNumber) {
         ensureActive();
         ensurePositive(amount);
-        withdrawalRule.validate(this, amount, date);
-        balance = balance.subtract(amount);
-        record(TransactionType.WITHDRAWAL, amount, date, "Withdrawal");
+        balance = balance.add(amount);
+        record(TransactionType.TRANSFER_IN, amount, date, "Transfer from " + fromAccountNumber);
     }
 
     public BigDecimal applyMonthlyInterest(LocalDate date) {
@@ -91,6 +98,14 @@ public abstract class Account {
             throw new AccountFrozenException(
                     "Account " + accountNumber + " is frozen and cannot be used.");
         }
+    }
+
+    private void debit(TransactionType type, BigDecimal amount, LocalDate date, String description) {
+        ensureActive();
+        ensurePositive(amount);
+        withdrawalRule.validate(this, amount, date);
+        balance = balance.subtract(amount);
+        record(type, amount, date, description);
     }
 
     private void ensurePositive(BigDecimal amount) {
