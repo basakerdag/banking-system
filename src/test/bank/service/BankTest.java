@@ -17,7 +17,7 @@ import bank.model.TransactionType;
 import bank.service.Bank;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import bank.exception.InvalidAmountException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -195,10 +195,8 @@ class BankTest {
     void transfer_toFrozenAccount_keepsSourceBalanceUnchanged() {
         bank.deposit(checkingA, new BigDecimal("100.00"), DATE);
         bank.freezeAccount(checkingB);
-        try {
-            bank.transfer(checkingA, checkingB, new BigDecimal("10.00"), DATE);
-        } catch (AccountFrozenException expected) {
-        }
+        assertThrows(AccountFrozenException.class,
+                () -> bank.transfer(checkingA, checkingB, new BigDecimal("10.00"), DATE));
         assertBalance("100.00", checkingA);
     }
 
@@ -274,5 +272,29 @@ class BankTest {
         bank.freezeAccount(savings);
         bank.applyMonthlyInterest(DATE);
         assertBalance("1000.00", savings);
+    }
+
+        @Test
+    void unfreezeAccount_unknownAccount_throwsAccountNotFoundException() {
+        assertThrows(AccountNotFoundException.class,
+                () -> bank.unfreezeAccount("NO-SUCH-ACCOUNT"));
+    }
+
+    @Test
+    void transfer_zeroAmount_throwsInvalidAmountException() {
+        bank.deposit(checkingA, new BigDecimal("100.00"), DATE);
+        assertThrows(InvalidAmountException.class,
+                () -> bank.transfer(checkingA, checkingB, BigDecimal.ZERO, DATE));
+    }
+
+    @Test
+    void transfer_nullSourceAccount_throwsAccountNotFoundException() {
+        assertThrows(AccountNotFoundException.class,
+                () -> bank.transfer(null, checkingB, new BigDecimal("10.00"), DATE));
+    }
+
+    @Test
+    void openAccount_nullType_throwsBankException() {
+        assertThrows(BankException.class, () -> bank.openAccount("C1", null));
     }
 }

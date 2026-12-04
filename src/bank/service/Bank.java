@@ -69,13 +69,12 @@ public class Bank {
     public void withdraw(String accountNumber, BigDecimal amount, LocalDate date) {
         findAccount(accountNumber).withdraw(amount, date);
     }
-
-        public void transfer(String fromNumber, String toNumber, BigDecimal amount, LocalDate date) {
-        if (fromNumber.equals(toNumber)) {
-            throw new BankException("Cannot transfer money to the same account.");
-        }
+    public void transfer(String fromNumber, String toNumber, BigDecimal amount, LocalDate date) {
         Account from = findAccount(fromNumber);
         Account to = findAccount(toNumber);
+        if (from == to) {
+            throw new BankException("Cannot transfer money to the same account.");
+        }
         if (to.getStatus() == AccountStatus.FROZEN) {
             throw new AccountFrozenException(
                     "Account " + toNumber + " is frozen and cannot receive transfers.");
