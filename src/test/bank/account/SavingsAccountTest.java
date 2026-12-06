@@ -59,10 +59,8 @@ class SavingsAccountTest {
     @Test
     void withdraw_limitExceeded_keepsBalanceUnchanged() {
         withdrawThreeTimesInNovember();
-        try {
-            account.withdraw(new BigDecimal("10.00"), NOVEMBER_DATE);
-        } catch (WithdrawalLimitExceededException expected) {
-        }
+        assertThrows(WithdrawalLimitExceededException.class,
+                () -> account.withdraw(new BigDecimal("10.00"), NOVEMBER_DATE));
         assertBalance("970.00");
     }
 
