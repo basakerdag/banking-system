@@ -62,7 +62,6 @@ class SavingsAccountTest {
         try {
             account.withdraw(new BigDecimal("10.00"), NOVEMBER_DATE);
         } catch (WithdrawalLimitExceededException expected) {
-            // beklenen hata, bakiyeye bakmak için yakalıyoruz
         }
         assertBalance("970.00");
     }
